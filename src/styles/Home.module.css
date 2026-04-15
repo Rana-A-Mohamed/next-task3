@@ -1,13 +1,13 @@
 .page {
-  --background: #fafafa;
-  --foreground: #fff;
+  --background: #ffffff;
+  --foreground: #ffffff;
 
-  --text-primary: #000;
-  --text-secondary: #666;
+  --text-primary: #1976d2;
+  --text-secondary: #424242;
 
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
+  --button-primary-hover: #1565c0;
+  --button-secondary-hover: #bbdefb;
+  --button-secondary-border: #90caf9;
 
   display: flex;
   min-height: 100vh;
@@ -128,14 +128,14 @@ a.secondary {
   }
 
   .page {
-    --background: #000;
-    --foreground: #000;
+    --background: #fefeff;
+    --foreground: #ffffff;
 
-    --text-primary: #ededed;
-    --text-secondary: #999;
+    --text-primary: #ffffff;
+    --text-secondary: #e3f2fd;
 
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
+    --button-primary-hover: #42a5f5;
+    --button-secondary-hover: #1565c0;
+    --button-secondary-border: #1565c0;
   }
 }
