@@ -3,8 +3,25 @@ import Link from "next/link";
 import { buildInstructorsFromCourses } from "@/lib/utils";
 import connectMongoDB from "@/lib/db";
 import Course from "@/models/Course";
+import { notFound } from "next/navigation";
 
-export default function InstructorPage({ instructor }) {
+export const dynamic = 'force-dynamic';
+
+export default async function InstructorPage(props) {
+  const params = await props.params;
+  const slug = params.id;
+  await connectMongoDB();
+  const rawCourses = await Course.find().lean();
+  const courses = JSON.parse(JSON.stringify(rawCourses));
+  const list = buildInstructorsFromCourses(
+    Array.isArray(courses) ? courses : []
+  );
+  const instructor = list.find((i) => i.slug === slug);
+  
+  if (!instructor) {
+    notFound();
+  }
+
   return (
     <div className="container mt-4">
       <div className="d-flex gap-3 align-items-start flex-wrap">
@@ -47,21 +64,4 @@ export default function InstructorPage({ instructor }) {
       </Link>
     </div>
   );
-}
-
-export async function getServerSideProps(context) {
-  const slug = context.params.id;
-  await connectMongoDB();
-  const rawCourses = await Course.find().lean();
-  const courses = JSON.parse(JSON.stringify(rawCourses));
-  const list = buildInstructorsFromCourses(
-    Array.isArray(courses) ? courses : []
-  );
-  const instructor = list.find((i) => i.slug === slug);
-  if (!instructor) {
-    return { notFound: true };
-  }
-  return {
-    props: { instructor },
-  };
 }

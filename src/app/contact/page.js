@@ -1,3 +1,7 @@
+export const metadata = {
+  title: 'Contact - LearnHub',
+};
+
 export default function Contact() {
   return (
     <section className="container mt-4">

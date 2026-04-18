@@ -1,4 +1,6 @@
-import { useRouter } from "next/router";
+"use client";
+
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
@@ -7,25 +9,50 @@ import ProtectedPage from "@/components/ProtectedPage";
 
 function segmentsFromQuery(raw) {
   if (raw == null) return [];
+  if (typeof raw === "string") return [raw];
   return Array.isArray(raw) ? raw : [raw];
 }
 
 export default function Courses() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const params = useParams();
+  const searchParams = useSearchParams();
+
+  const rawParams = params?.params;
   const parts = useMemo(
-    () => segmentsFromQuery(router.query.params),
-    [router.query.params]
+    () => segmentsFromQuery(rawParams),
+    [rawParams]
   );
-  const catFilter = router.query.cat ?? router.query.category;
+  
+  const catFilter = searchParams?.get("cat") ?? searchParams?.get("category");
 
   const [list, setList] = useState([]);
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
+  async function handleDelete(id) {
+    if (!confirm("Are you sure you want to delete this course?")) return;
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/courses/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.message ?? "Failed to delete course.");
+        return;
+      }
+      setList((prev) => prev.filter((c) => String(c.id) !== String(id)));
+    } catch {
+      alert("Network error — could not delete course.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   useEffect(() => {
-    if (!router.isReady) return;
+    // In App Router, we just run immediately when session is established
     if (!session) return;
     let cancelled = false;
 
@@ -74,7 +101,7 @@ export default function Courses() {
     return () => {
       cancelled = true;
     };
-  }, [router.isReady, parts, catFilter, session]);
+  }, [parts, catFilter, session]);
 
   if (status === "loading") {
     return (
@@ -90,8 +117,7 @@ export default function Courses() {
     return <ProtectedPage>{null}</ProtectedPage>;
   }
 
-
-  if (!router.isReady || loading) {
+  if (loading) {
     return (
       <div className="container mt-4">
         <p>Loading…</p>
@@ -152,13 +178,23 @@ export default function Courses() {
                   <p className="small mb-2">
                     {c.category} · ${c.price} · {c.seats} seats
                   </p>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => router.push(`/courses/${c.id}`)}
-                  >
-                    View course
-                  </button>
+                  <div className="d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => router.push(`/courses/${c.id}`)}
+                    >
+                      View course
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={() => handleDelete(c.id)}
+                      disabled={deletingId === c.id}
+                    >
+                      {deletingId === c.id ? "Deleting…" : "Delete"}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

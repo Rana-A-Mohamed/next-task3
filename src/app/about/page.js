@@ -1,3 +1,7 @@
+export const metadata = {
+  title: 'About - LearnHub',
+};
+
 export default function About() {
   return (
     <section className="container mt-4">
